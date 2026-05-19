@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <title>Cheater Student Chat · Gemini 1.5 Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000000;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      color: #ffffff;
+    }
+
+    /* Auth Screens Styles */
+    .auth-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: #000000;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      background: #0c0c0c;
+      border: 0.5px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 30px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    }
+
+    .auth-card h2 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #BBBBBB 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .auth-card p {
+      color: #6c6c70;
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: #a9a9b0;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .form-group input {
+      width: 100%;
+      background: #1c1c1e;
+      border: 0.5px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: white;
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: #0a84ff;
+      background: #252528;
+    }
+
+    .auth-btn {
+      width: 100%;
+      background: #0a84ff;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 10px;
+    }
+
+    .auth-btn:active { transform: scale(0.98); background: #0066cc; }
+
+    .auth-toggle {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: #a9a9b0;
+    }
+
+    .auth-toggle span {
+      color: #0a84ff;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    /* Chat App Styles */
+    .chat-app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #0c0c0c;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+
+    .chat-header {
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 0.5px solid rgba(255,255,255,0.1);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .title-section {
+      flex: 2;
+      min-width: 160px;
+    }
+
+    .chat-header h1 {
+      font-size: clamp(1.2rem, 6vw, 1.8rem);
+      font-weight: 620;
+      background: linear-gradient(135deg, #FFFFFF 0%, #BBBBBB 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+    }
+
+    .sub {
+      font-size: 0.7rem;
+      color: #6c6c70;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .ai-status {
+      background: rgba(10,132,255,0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .profile-badge {
+      background: rgba(30, 30, 35, 0.8);
+      backdrop-filter: blur(10px);
+      border-radius: 40px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 0.5px solid rgba(255,255,255,0.15);
+      flex-shrink: 0;
+    }
+
+    .nickname-display {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: white;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .logout-icon {
+      color: #ff453a;
+      cursor: pointer;
+      background: rgba(255, 69, 58, 0.15);
+      border-radius: 30px;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+
+    .logout-icon:active { transform: scale(0.94); }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+      background: #030303;
+    }
+
+    .messages-area::-webkit-scrollbar { width: 5px; }
+    .messages-area::-webkit-scrollbar-track { background: #1c1c1e; }
+    .messages-area::-webkit-scrollbar-thumb { background: #3a3a3c; border-radius: 10px; }
+
+    .message-row {
+      display: flex;
+      width: 100%;
+    }
+    .message-row.outgoing { justify-content: flex-end; }
+    .message-row.incoming { justify-content: flex-start; }
+
+    .bubble {
+      max-width: 80%;
+      padding: 10px 16px;
+      border-radius: 22px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      word-wrap: break-word;
+      box-shadow: 0 1px 0.5px rgba(0,0,0,0.2);
+    }
+
+    .outgoing .bubble { background: #0a84ff; color: white; border-bottom-right-radius: 5px; }
+    .incoming .bubble { background: #1c1c1e; color: #f0f0f0; border-bottom-left-radius: 5px; border: 0.5px solid rgba(255,255,255,0.05); }
+    
+    .message-row.gemini .bubble {
+      background: #2c2c2e;
+      border-left: 3px solid #8e05c2;
+      border-radius: 22px 22px 22px 5px;
+    }
+    .gemini .sender-name {
+      color: #d0a2ff !important;
+    }
+
+    .message-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      opacity: 0.85;
+      flex-wrap: wrap;
+    }
+
+    .sender-name { font-weight: 600; }
+    .outgoing .sender-name { color: #b3e0ff; }
+    .incoming .sender-name { color: #a9a9b0; }
+
+    .timestamp { font-size: 0.6rem; font-family: monospace; opacity: 0.7; }
+    .message-text { font-weight: 450; word-break: break-word; }
+
+    .input-panel {
+      background: rgba(18, 18, 20, 0.95);
+      backdrop-filter: blur(25px);
+      border-top: 0.5px solid rgba(255,255,255,0.1);
+      padding: 12px 16px 18px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      background: #1c1c1e;
+      border-radius: 32px;
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      border: 0.5px solid rgba(255,255,255,0.1);
+      transition: 0.2s;
+    }
+    .input-wrapper:focus-within { border-color: #0a84ff; background: #252528; }
+    .input-wrapper input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      font-size: 1rem;
+      width: 100%;
+      padding: 12px 0;
+      font-family: 'Inter', system-ui;
+    }
+    .input-wrapper input::placeholder { color: #7c7c82; }
+
+    .send-btn {
+      background: #0a84ff;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+      flex-shrink: 0;
+    }
+    .send-btn:active { transform: scale(0.95); background: #0066cc; }
+    .send-btn i { color: white; font-size: 1.4rem; }
+
+    .empty-chat {
+      text-align: center;
+      padding: 50px 20px;
+      color: #6c6c70;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .empty-chat i { font-size: 2.5rem; opacity: 0.4; }
+
+    .toast-message {
+      position: fixed;
+      bottom: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(30,30,35,0.96);
+      backdrop-filter: blur(12px);
+      color: white;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      z-index: 3000;
+      border: 0.5px solid rgba(255,255,255,0.2);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+      .bubble { max-width: 85%; padding: 8px 14px; }
+      .send-btn { width: 46px; height: 46px; }
+      .nickname-display { max-width: 110px; font-size: 0.8rem; }
+    }
+    @media (max-width: 550px) {
+      .chat-header h1 { font-size: 1.1rem; }
+      .bubble { max-width: 90%; }
+      .send-btn { width: 44px; height: 44px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card" id="loginCard">
+    <h2>تسجيل الدخول</h2>
+    <p>مرحباً بك مجدداً، سجل الدخول لمتابعة الدردشة</p>
+    <form id="loginForm">
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="loginEmail" required placeholder="name@example.com">
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="loginPassword" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="auth-btn">دخول</button>
+    </form>
+    <div class="auth-toggle">ليس لديك حساب؟ <span id="toRegister">إنشاء حساب جديد</span></div>
+  </div>
+
+  <div class="auth-card" id="registerCard" style="display: none;">
+    <h2>إنشاء حساب جديد</h2>
+    <p>أنشئ حسابك للبدء وحفظ إعدادات الـ API الخاصة بك</p>
+    <form id="registerForm">
+      <div class="form-group">
+        <label>الاسم الكامل</label>
+        <input type="text" id="registerName" required placeholder="John Doe">
+      </div>
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="registerEmail" required placeholder="name@example.com">
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="registerPassword" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="auth-btn">تسجيل الحساب</button>
+    </form>
+    <div class="auth-toggle">لديك حساب بالفعل؟ <span id="toLogin">تسجيل الدخول</span></div>
+  </div>
+</div>
+
+<div class="chat-app">
+  <div class="chat-header">
+    <div class="title-section">
+      <h1>cheater student chat</h1>
+      <div class="sub"><i class="fas fa-brain"></i> · Gemini 1.5 Pro · <span id="aiStatusBadge" class="ai-status">🤖 جاري التحقق...</span></div>
+    </div>
+    <div class="profile-badge" id="profileBadge">
+      <i class="fas fa-user-graduate" style="color:#0a84ff;"></i>
+      <span class="nickname-display" id="displayNickname">Student</span>
+      <div class="logout-icon" id="logoutBtn" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></div>
+    </div>
+  </div>
+
+  <div class="messages-area" id="messagesContainer">
+    <div class="empty-chat" id="emptyPlaceholder">
+      <i class="fas fa-comment-dots"></i>
+      <p>✨ لا توجد رسائل بعد. ابدأ المحادثة</p>
+    </div>
+  </div>
+
+  <div class="input-panel">
+    <div class="input-wrapper">
+      <input type="text" id="messageInput" placeholder="اكتب رسالتك... | مسح | Gemini | Gemini off | api" autocomplete="off">
+    </div>
+    <button class="send-btn" id="sendButton"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<script type="importmap">
+  {
+    "imports": {
+      "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+      "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js",
+      "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js"
+    }
+  }
+</script>
+
+<script type="module">
+  import { initializeApp } from "firebase/app";
+  import { getDatabase, ref, push, onChildAdded, serverTimestamp, query, orderByChild, limitToLast, remove, onChildRemoved, set, get } from "firebase/database";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "firebase/auth";
+
+  // Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyCzFrtfRQb1OgbEHyMqpgOKZdOwGVYplAw",
+    authDomain: "devils-16fb9.firebaseapp.com",
+    databaseURL: "https://devils-16fb9-default-rtdb.firebaseio.com",
+    projectId: "devils-16fb9",
+    storageBucket: "devils-16fb9.firebasestorage.app",
+    messagingSenderId: "783287075114",
+    appId: "1:783287075114:web:ff98e672db9b476d889e53"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const auth = getAuth(app);
+
+  const messagesRef = ref(db, 'messages');
+  const messagesQuery = query(messagesRef, orderByChild('timestamp'), limitToLast(200));
+  const userSettingsRef = (uid) => ref(db, `users/${uid}`);
+
+  const DEFAULT_GEMINI_KEY = "AIzaSyAC_p88sMow1ix8GHaxJlLeN7n2rv5PA2o";
+  const GEMINI_MODEL = "gemini-1.5-pro-latest";
+
+  let currentUser = null;
+  let geminiEnabled = true;
+  let geminiApiKey = DEFAULT_GEMINI_KEY;
+
+  // DOM Elements
+  const authOverlay = document.getElementById('authOverlay');
+  const loginCard = document.getElementById('loginCard');
+  const registerCard = document.getElementById('registerCard');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+  
+  const toRegister = document.getElementById('toRegister');
+  const toLogin = document.getElementById('toLogin');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  const messagesContainer = document.getElementById('messagesContainer');
+  const emptyPlaceholder = document.getElementById('emptyPlaceholder');
+  const messageInput = document.getElementById('messageInput');
+  const sendBtn = document.getElementById('sendButton');
+  const displayNicknameSpan = document.getElementById('displayNickname');
+  const aiStatusBadge = document.getElementById('aiStatusBadge');
+
+  // Screen Toggles
+  toRegister.addEventListener('click', () => { loginCard.style.display = 'none'; registerCard.style.display = 'block'; });
+  toLogin.addEventListener('click', () => { registerCard.style.display = 'none'; loginCard.style.display = 'block'; });
+
+  // Handle Auth States
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      currentUser = user;
+      authOverlay.style.display = 'none';
+      displayNicknameSpan.textContent = user.displayName || "طالب";
+      await loadUserSettings(user.uid);
+      attachRealtimeListener();
+      attachDeleteListener();
+    } else {
+      currentUser = null;
+      authOverlay.style.display = 'flex';
+      aiStatusBadge.innerHTML = '🔒 غير مسجل';
+      aiStatusBadge.style.background = 'rgba(255,69,58,0.2)';
+      clearAllMessagesUI();
+    }
+  });
+
+  // Register logic
+  registerForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('registerName').value.trim();
+    const email = document.getElementById('registerEmail').value.trim();
+    const password = document.getElementById('registerPassword').value;
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(userCredential.user, { displayName: name });
+      // Save initial state to RTDB
+      await set(userSettingsRef(userCredential.user.uid), {
+        geminiEnabled: true,
+        geminiApiKey: DEFAULT_GEMINI_KEY,
+        username: name
+      });
+      showToast("✨ تم إنشاء الحساب بنجاح!");
+    } catch (err) {
+      console.error(err);
+      showToast(`❌ خطأ: ${err.message}`);
+    }
+  });
+
+  // Login logic
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      showToast("👋 مرحباً بك من جديد!");
+    } catch (err) {
+      console.error(err);
+      showToast("❌ البريد أو كلمة المرور غير صحيحة");
+    }
+  });
+
+  // Logout logic
+  logoutBtn.addEventListener('click', async () => {
+    if (confirm("هل تريد تسجيل الخروج؟")) {
+      await signOut(auth);
+    }
+  });
+
+  // Database Settings Handling
+  async function loadUserSettings(uid) {
+    const nodeRef = userSettingsRef(uid);
+    try {
+      const snapshot = await get(nodeRef);
+      if (snapshot.exists()) {
+        const data = snapshot.val();
+        geminiEnabled = data.geminiEnabled !== undefined ? data.geminiEnabled : true;
+        geminiApiKey = data.geminiApiKey || DEFAULT_GEMINI_KEY;
+      } else {
+        geminiEnabled = true;
+        geminiApiKey = DEFAULT_GEMINI_KEY;
+        await saveUserSettings();
+      }
+    } catch (err) {
+      console.error(err);
+      showToast("⚠️ فشل جلب البيانات من RTDB");
+    }
+    await updateBadge();
+  }
+
+  async function saveUserSettings() {
+    if (!currentUser) return;
+    try {
+      await set(userSettingsRef(currentUser.uid), {
+        geminiEnabled: geminiEnabled,
+        geminiApiKey: geminiApiKey,
+        username: currentUser.displayName || "طالب"
+      });
+      await updateBadge();
+    } catch (err) {
+      console.error(err);
+      showToast("❌ فشل حفظ مفتاح الـ API في الـ RTDB (تحقق من الـ Rules)");
+    }
+  }
+
+  async function updateBadge() {
+    if (geminiEnabled && geminiApiKey) {
+      aiStatusBadge.innerHTML = '🤖 Gemini مفعل';
+      aiStatusBadge.style.background = 'rgba(10,132,255,0.3)';
+    } else if (!geminiEnabled) {
+      aiStatusBadge.innerHTML = '🔇 Gemini معطل';
+      aiStatusBadge.style.background = 'rgba(255,69,58,0.2)';
+    }
+  }
+
+  function showToast(msg) {
+    let existing = document.querySelector('.toast-message');
+    if(existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.className = 'toast-message';
+    toast.innerText = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+
+  // Delete all messages
+  async function deleteAllChat() {
+    if (confirm("⚠️ حذف كل الرسائل نهائياً؟")) {
+      await remove(messagesRef);
+      showToast("🧹 تم مسح الدردشة بالكامل");
+      clearAllMessagesUI();
+    }
+  }
+
+  function clearAllMessagesUI() {
+    while (messagesContainer.firstChild) messagesContainer.removeChild(messagesContainer.firstChild);
+    if (emptyPlaceholder) {
+      messagesContainer.appendChild(emptyPlaceholder);
+      emptyPlaceholder.style.display = 'flex';
+    }
+  }
+
+  // Call Gemini Api
+  let processingAiForUser = false;
+  async function callGeminiApi(userMessageText) {
+    if (!geminiApiKey || geminiApiKey.trim() === '') return null;
+    if (processingAiForUser) return null;
+    processingAiForUser = true;
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${geminiApiKey}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: userMessageText }] }] })
+      });
+      const data = await response.json();
+      if (data.error) {
+        showToast(`⚠️ Gemini Error: ${data.error.message}`);
+        return null;
+      }
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
+    } catch (err) {
+      console.error(err);
+      return null;
+    } finally {
+      processingAiForUser = false;
+    }
+  }
+
+  // Send message
+  async function sendMessage() {
+    let rawText = messageInput.value.trim();
+    if (!rawText || !currentUser) return;
+
+    if (rawText === "مسح") { messageInput.value = ''; await deleteAllChat(); return; }
+    if (rawText === "Gemini") { messageInput.value = ''; geminiEnabled = true; await saveUserSettings(); showToast("🤖 تفعيل التفاعل التلقائي"); return; }
+    if (rawText === "Gemini off") { messageInput.value = ''; geminiEnabled = false; await saveUserSettings(); showToast("🔇 تعطيل التفاعل التلقائي"); return; }
+    
+    if (rawText === "api") {
+      messageInput.value = '';
+      let newKey = prompt("🔑 أدخل مفتاح Gemini API الجديد لحفظه بالـ RTDB:", geminiApiKey === DEFAULT_GEMINI_KEY ? "" : geminiApiKey);
+      if (newKey !== null) {
+        geminiApiKey = newKey.trim() === "" ? DEFAULT_GEMINI_KEY : newKey.trim();
+        await saveUserSettings();
+        showToast("✅ تم تحديث وحفظ المفتاح في الـ RTDB");
+      }
+      return;
+    }
+
+    sendBtn.disabled = true;
+    const messageData = {
+      text: rawText,
+      name: currentUser.displayName || "طالب",
+      senderId: currentUser.uid,
+      timestamp: serverTimestamp(),
+    };
+
+    try {
+      await push(messagesRef, messageData);
+      messageInput.value = '';
+      
+      if (geminiEnabled) {
+        setTimeout(async () => {
+          const aiReply = await callGeminiApi(rawText);
+          if (aiReply) {
+            await push(messagesRef, {
+              text: aiReply,
+              name: "Gemini 1.5 Pro",
+              senderId: "gemini_bot",
+              timestamp: serverTimestamp(),
+              isGemini: true
+            });
+          }
+        }, 100);
+      }
+    } catch (error) {
+      showToast("⚠️ فشل الإرسال");
+    } finally {
+      sendBtn.disabled = false;
+    }
+  }
+
+  // Rendering Layouts
+  function formatTime(timestampMs) {
+    if (!timestampMs || isNaN(timestampMs)) return "الآن";
+    const date = new Date(timestampMs);
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function createMessageElement(msgData, msgId) {
+    const { text, name, senderId, timestamp, isGemini } = msgData;
+    const isOwn = (currentUser && senderId === currentUser.uid);
+    const isGeminiBot = (senderId === 'gemini_bot') || isGemini === true;
+    
+    const rowDiv = document.createElement('div');
+    let rowClass = `message-row ${isOwn ? 'outgoing' : 'incoming'}`;
+    if (isGeminiBot) rowClass += ' gemini';
+    rowDiv.className = rowClass;
+    rowDiv.setAttribute('data-msg-id', msgId);
+    
+    const bubbleDiv = document.createElement('div');
+    bubbleDiv.className = 'bubble';
+    const metaDiv = document.createElement('div');
+    metaDiv.className = 'message-meta';
+    
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'sender-name';
+    if (isGeminiBot) nameSpan.textContent = '🤖 Gemini 1.5 Pro';
+    else nameSpan.textContent = isOwn ? 'أنت' : name;
+    
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'timestamp';
+    timeSpan.textContent = formatTime(timestamp);
+    
+    metaDiv.appendChild(nameSpan);
+    metaDiv.appendChild(timeSpan);
+    
+    const textDiv = document.createElement('div');
+    textDiv.className = 'message-text';
+    textDiv.textContent = text;
+    
+    bubbleDiv.appendChild(metaDiv);
+    bubbleDiv.appendChild(textDiv);
+    rowDiv.appendChild(bubbleDiv);
+    return rowDiv;
+  }
+
+  let listenerActive = false;
+  function attachRealtimeListener() {
+    if (listenerActive) return;
+    listenerActive = true;
+    clearAllMessagesUI();
+    
+    onChildAdded(messagesQuery, (snapshot) => {
+      const msgVal = snapshot.val();
+      if (!msgVal) return;
+      if (emptyPlaceholder) emptyPlaceholder.style.display = 'none';
+      
+      const el = createMessageElement({
+        text: msgVal.text || '',
+        name: msgVal.name || '',
+        senderId: msgVal.senderId || '',
+        timestamp: msgVal.timestamp || Date.now(),
+        isGemini: msgVal.isGemini
+      }, snapshot.key);
+      
+      messagesContainer.appendChild(el);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    });
+  }
+
+  function attachDeleteListener() {
+    onChildRemoved(messagesRef, (snapshot) => {
+      const removedEl = messagesContainer.querySelector(`[data-msg-id="${snapshot.key}"]`);
+      if (removedEl) removedEl.remove();
+      if (messagesContainer.children.length === 0) clearAllMessagesUI();
+    });
+  }
+
+  sendBtn.addEventListener('click', (e) => { e.preventDefault(); sendMessage(); });
+  messageInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } });
+</script>
+</body>
+</html>
